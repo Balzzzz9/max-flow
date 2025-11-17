@@ -1,0 +1,141 @@
+<div class="container">
+  <header>
+    <h1> {{ title }}</h1>
+    <p class="subtitle">Interactive Transportation Network Flow Visualization</p>
+  </header>
+
+  <div class="main-content">
+    <!-- Control Panel -->
+    <div class="control-panel">
+      <div class="section">
+        <h3>Network Selection</h3>
+        <select [(ngModel)]="selectedNetwork" (change)="loadNetwork()" class="select-input">
+          <option *ngFor="let option of networkOptions" [value]="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="section">
+        <h3>Algorithm</h3>
+        <div class="radio-group">
+          <label class="radio-label">
+            <input type="radio" [(ngModel)]="selectedAlgorithm" value="ford-fulkerson" [disabled]="isRunning">
+            Ford-Fulkerson (DFS)
+          </label>
+          <label class="radio-label">
+            <input type="radio" [(ngModel)]="selectedAlgorithm" value="edmonds-karp" [disabled]="isRunning">
+            Edmonds-Karp (BFS)
+          </label>
+        </div>
+        <p class="info-text">{{ getAlgorithmInfo() }}</p>
+      </div>
+
+      <div class="section">
+        <h3>Source & Sink</h3>
+        <div class="node-selection">
+          <div class="node-info">
+            <span class="label">Source:</span>
+            <span class="node-badge source">{{ source !== -1 ? graph.nodes[source].label : 'Not set' }}</span>
+          </div>
+          <div class="node-info">
+            <span class="label">Sink:</span>
+            <span class="node-badge sink">{{ sink !== -1 ? graph.nodes[sink].label : 'Not set' }}</span>
+          </div>
+        </div>
+        <p class="help-text">Click nodes on the graph to set source/sink</p>
+      </div>
+
+      <div class="section">
+        <h3>Animation Speed</h3>
+        <input type="range" 
+               [(ngModel)]="animationSpeed" 
+               min="100" 
+               max="2000" 
+               step="100"
+               [disabled]="isRunning"
+               class="slider">
+        <div class="speed-labels">
+          <span>Fast ({{ animationSpeed }}ms)</span>
+          <span>Slow</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Controls</h3>
+        <div class="button-group">
+          <button (click)="runAlgorithm()" 
+                  [disabled]="isRunning || source === -1 || sink === -1"
+                  class="btn btn-primary">
+            Run Algorithm
+          </button>
+          <button (click)="pause()" 
+                  [disabled]="!isRunning"
+                  class="btn btn-secondary">
+            {{ isPaused ? 'Resume' : 'Pause' }}
+          </button>
+          <button (click)="reset()" 
+                  class="btn btn-danger">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="section" *ngIf="result">
+        <h3>Results</h3>
+        <div class="results">
+          <div class="result-item">
+            <span class="result-label">Maximum Flow:</span>
+            <span class="result-value">{{ result.maxFlow }}</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Total Steps:</span>
+            <span class="result-value">{{ result.steps.length }}</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Current Step:</span>
+            <span class="result-value">{{ currentStep }} / {{ result.steps.length }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section status">
+        <div class="status-message">
+          {{ getCurrentStepInfo() }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Visualization Area -->
+    <div class="visualization-area">
+      <app-graph-visualizer
+        [graph]="graph"
+        [width]="800"
+        [height]="600"
+        [highlightedPath]="currentHighlightedPath"
+        [source]="source"
+        [sink]="sink"
+        (nodeSelected)="onNodeSelected($event)">
+      </app-graph-visualizer>
+      
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-color source-color"></div>
+          <span>Source Node</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color sink-color"></div>
+          <span>Sink Node</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color path-color"></div>
+          <span>Current Path</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-text">X/Y</div>
+          <span>Flow / Capacity</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
